@@ -20,6 +20,15 @@ test.describe("Public site", () => {
     expect(errors, `console/page errors:\n${errors.join("\n")}`).toEqual([]);
   });
 
+  test("project cards do not link to placeholder demos", async ({ page }) => {
+    await page.goto("/");
+    const projects = page.locator("#projects");
+    await expect(projects.getByRole("heading", { name: "Featured projects" })).toBeVisible();
+    const destinations = await projects.getByRole("link", { name: "Live", exact: true })
+      .evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).hostname));
+    expect(destinations).not.toContainEqual(expect.stringMatching(/(?:^|\.)example\.(?:com|net|org)\.?$/i));
+  });
+
   test("in-page navigation jumps to a section", async ({ page }) => {
     await page.goto("/");
     const link = page.locator('a[href="#contact"]').first();
